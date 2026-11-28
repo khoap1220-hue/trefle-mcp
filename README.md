@@ -1,5 +1,8 @@
 # trefle-mcp (proof of concept)
 
+[![khoap1220-hue/trefle-mcp MCP server](https://glama.ai/mcp/servers/khoap1220-hue/trefle-mcp/badges/score.svg)](https://glama.ai/mcp/servers/khoap1220-hue/trefle-mcp)
+[![MCPRush Grade-A](https://img.shields.io/badge/MCPRush-Grade--A%20Profile-2563eb)](https://mcprush.com/khoap1220-hue)
+
 A small, read-only [Model Context Protocol](https://modelcontextprotocol.io) server for the public
 [Trefle](https://trefle.io) botanical REST API, built as a concrete answer to
 [treflehq/trefle-api#225](https://github.com/treflehq/trefle-api/issues/225) ("Official MCP server exposing
@@ -63,8 +66,13 @@ PYTHONDONTWRITEBYTECODE=1 python -B -m pytest -q
 Retry with `Retry-After` on 429/5xx, `lang` parameter for localized common names, `species/{id}/facts`
 provenance tool, Streamable HTTP transport, packaging + CI publish, MCP Registry `server.json`.
 
-## Need a Custom MCP Server for Your API?
+## License
 
-Built by **Khoa Phan** ([khoaphan.dev/services](https://khoaphan.dev/services/?ref=gh-trefle-mcp) • [0%-Fee Escrow on Contra (\$145)](https://contra.com/s/Ll3krLoU-custom-mcp-server-for-claude-desktop-cursor-and-ai-agents)).
+MIT
 
-License: MIT
+---
+
+## Custom Enterprise MCP & Webhook Engineering
+Need a production-hardened MCP server (OAuth 2.1, tenant scoping, annotation mutation guards, Official Registry `server.json` + Glama Grade-A) or replay-safe Stripe/HubSpot/n8n webhook integration?
+- **48h Fixed Starter Slice:** $145 via 0%-fee [Contra Escrow](https://contra.com/khoa_phan_abmwtndn) (100% async — written spec, tested GitHub PR & 2-min walkthrough)
+- **Portfolio & Services:** [khoaphan.dev/services](https://khoaphan.dev/services/?ref=mcp-readme)
