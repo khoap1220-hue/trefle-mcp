@@ -42,7 +42,7 @@ distributions).
 
 ## 1-Click Client Configuration & Quickstart
 
-- **1-Click Claude Desktop Bundle (`.mcpb`):** Download [`trefle-mcp.mcpb`](https://github.com/khoap1220-hue/trefle-mcp/releases/download/v0.1.0/trefle-mcp.mcpb) and open it in Claude Desktop.
+- **1-Click Claude Desktop Bundle (`.mcpb`):** Download [`trefle-mcp.mcpb`](https://github.com/khoap1220-hue/trefle-mcp/releases/latest/download/trefle-mcp.mcpb) and open it in Claude Desktop.
 - **Zero-Clone `uvx` Config (Claude Desktop / Cursor / VS Code):**
 
 ```json
@@ -52,7 +52,7 @@ distributions).
       "command": "uvx",
       "args": [
         "--from",
-        "git+https://github.com/khoap1220-hue/trefle-mcp.git",
+        "https://github.com/khoap1220-hue/trefle-mcp/releases/latest/download/trefle_mcp-0.1.2-py3-none-any.whl",
         "trefle-mcp"
       ],
       "env": {
