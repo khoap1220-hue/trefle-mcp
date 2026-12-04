@@ -102,12 +102,120 @@ def species_in_distribution(
     return _run(lambda c: c.species_in_distribution(zone, establishment=establishment, page=page, limit=limit))
 
 
+def find_climate_adapted_species_prompt(zone: str, min_temp_c: str = "-5") -> str:
+    """Discover climate-adapted plant species in a distribution zone and minimum temperature bound."""
+    clean_zone = (zone or "").strip()
+    if not clean_zone:
+        raise ValueError("Missing required prompt argument: 'zone'")
+    clean_temp = (min_temp_c or "-5").strip() or "-5"
+    return (
+        f"Find climate-adapted plant species recorded in distribution zone `{clean_zone}` "
+        f"that tolerate minimum temperatures down to `{clean_temp}` deg C:\n"
+        f"1. Call `species_in_distribution` with `zone=\"{clean_zone}\"`, `establishment=\"native\"`, and `limit=15`.\n"
+        f"2. Call `list_plants` with `ranges={{\"minimum_temperature_deg_c\": \"{clean_temp},\"}}` and `limit=15`.\n"
+        "3. Cross-reference candidate slugs with `get_species` to summarize growth habit, soil pH range, "
+        "light requirements, and drought/frost resilience."
+    )
+
+
+def compare_botanical_traits_prompt(species_a: str, species_b: str) -> str:
+    """Compare full botanical traits, growth ranges, and native distributions of two species."""
+    clean_a = (species_a or "").strip()
+    clean_b = (species_b or "").strip()
+    if not clean_a:
+        raise ValueError("Missing required prompt argument: 'species_a'")
+    if not clean_b:
+        raise ValueError("Missing required prompt argument: 'species_b'")
+    return (
+        f"Compare the botanical traits and growing requirements of `{clean_a}` vs `{clean_b}`:\n"
+        f"1. Call `get_species` for `id_or_slug=\"{clean_a}\"` and `id_or_slug=\"{clean_b}\"` "
+        "(falling back to `search_species` first if either input is a common name).\n"
+        "2. Present a structured Markdown comparison table covering taxonomic family/genus, growth habit, "
+        "light level, soil pH min/max, minimum temperature (deg C), atmospheric/ground humidity, "
+        "edibility/toxicity, and native vs introduced TDWG zones."
+    )
+
+
+TREFLE_MCP_PROMPTS: tuple[dict[str, Any], ...] = (
+    {
+        "name": "find-climate-adapted-species",
+        "description": (
+            "Discover native climate-adapted plant species for a geographic distribution zone "
+            "and minimum temperature threshold."
+        ),
+        "arguments": [
+            {
+                "name": "zone",
+                "description": "Distribution slug or TDWG code (e.g. 'fra', 'cal', 'vie').",
+                "required": True,
+            },
+            {
+                "name": "min_temp_c",
+                "description": "Minimum temperature tolerance in Celsius (default: '-5').",
+                "required": False,
+            },
+        ],
+    },
+    {
+        "name": "compare-botanical-traits",
+        "description": (
+            "Fetch full species cards for two plants and compare taxonomy, soil pH, light, "
+            "frost hardiness, and geographic distributions side by side."
+        ),
+        "arguments": [
+            {
+                "name": "species_a",
+                "description": "First species slug, numeric ID, or name (e.g. 'quercus-rotundifolia').",
+                "required": True,
+            },
+            {
+                "name": "species_b",
+                "description": "Second species slug, numeric ID, or name (e.g. 'olea-europaea').",
+                "required": True,
+            },
+        ],
+    },
+)
+
+
+def dispatch_prompt_get(name: str, arguments: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """Render an MCP GetPromptResult payload or raise ValueError on invalid prompt/arguments."""
+    args = arguments if isinstance(arguments, Mapping) else {}
+    if name == "find-climate-adapted-species":
+        text = find_climate_adapted_species_prompt(
+            zone=str(args.get("zone", "")),
+            min_temp_c=str(args.get("min_temp_c", "-5") or "-5"),
+        )
+        return {
+            "description": TREFLE_MCP_PROMPTS[0]["description"],
+            "messages": [{"role": "user", "content": {"type": "text", "text": text}}],
+        }
+    if name == "compare-botanical-traits":
+        text = compare_botanical_traits_prompt(
+            species_a=str(args.get("species_a", "")),
+            species_b=str(args.get("species_b", "")),
+        )
+        return {
+            "description": TREFLE_MCP_PROMPTS[1]["description"],
+            "messages": [{"role": "user", "content": {"type": "text", "text": text}}],
+        }
+    raise KeyError(name)
+
+
 if FastMCP is not None:
     mcp = FastMCP("trefle")
     mcp.tool()(search_species)
     mcp.tool()(get_species)
     mcp.tool()(list_plants)
     mcp.tool()(species_in_distribution)
+    mcp.prompt(
+        name="find-climate-adapted-species",
+        description=TREFLE_MCP_PROMPTS[0]["description"],
+    )(find_climate_adapted_species_prompt)
+    mcp.prompt(
+        name="compare-botanical-traits",
+        description=TREFLE_MCP_PROMPTS[1]["description"],
+    )(compare_botanical_traits_prompt)
 else:  # pragma: no cover
     mcp = None
 
@@ -312,7 +420,20 @@ class TrefleStdioServer:
         if method == "resources/templates/list":
             return _jsonrpc_result(req_id, {"resourceTemplates": []})
         if method == "prompts/list":
-            return _jsonrpc_result(req_id, {"prompts": []})
+            return _jsonrpc_result(req_id, {"prompts": list(TREFLE_MCP_PROMPTS)})
+        if method == "prompts/get":
+            prompt_name = params_map.get("name")
+            raw_pargs = params_map.get("arguments")
+            if raw_pargs is None:
+                raw_pargs = {}
+            if not isinstance(prompt_name, str) or not isinstance(raw_pargs, Mapping):
+                return _jsonrpc_error(req_id, JSONRPC_INVALID_PARAMS, "Invalid prompt parameters.")
+            try:
+                return _jsonrpc_result(req_id, dispatch_prompt_get(prompt_name, raw_pargs))
+            except KeyError:
+                return _jsonrpc_error(req_id, JSONRPC_INVALID_PARAMS, f"Unknown prompt: {prompt_name!r}")
+            except ValueError as exc:
+                return _jsonrpc_error(req_id, JSONRPC_INVALID_PARAMS, str(exc))
         if method == "tools/call":
             tool_name = params_map.get("name")
             raw_args = params_map.get("arguments")

@@ -1,31 +1,40 @@
 {
-  "version": "0.1.1",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.khoap1220-hue/trefle-mcp",
+  "title": "Trefle Botanical API MCP Server",
+  "description": "Read-only MCP server for Trefle botanical API: species search, growing-condition filters & zones.",
+  "version": "0.1.2",
+  "websiteUrl": "https://khoaphan.dev/services/",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/khoap1220-hue/trefle-mcp/main/icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "256x256"
+      ]
+    }
+  ],
   "repository": {
     "url": "https://github.com/khoap1220-hue/trefle-mcp",
     "source": "github"
   },
   "packages": [
     {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/khoap1220-hue/trefle-mcp/releases/download/v0.1.2/trefle-mcp.mcpb",
+      "fileSha256": "0f2e06f4c4c9efc3a59257fcd172b6f4be92d0ca8936a4fe63aa13dd9effcc70",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
         {
-          "isSecret": true,
-          "description": "Personal API token from trefle.io (sent as Authorization: Bearer header)",
-          "name": "TREFLE_TOKEN",
+          "name": "TREFLE_API_TOKEN",
+          "description": "Personal API token from trefle.io (sent as Authorization: Bearer header; optional at boot)",
           "format": "string",
-          "isRequired": true
+          "isRequired": false,
+          "isSecret": true
         }
-      ],
-      "registryType": "mcpb",
-      "identifier": "https://github.com/khoap1220-hue/trefle-mcp/releases/download/v0.1.1/trefle-mcp.mcpb",
-      "fileSha256": "56f4a351f43f3c687659e86fb0b684252c256ec662eefe2c8aa223a5439ddfe9"
+      ]
     }
-  ],
-  "title": "Trefle Botanical API MCP Server",
-  "name": "io.github.khoap1220-hue/trefle-mcp",
-  "websiteUrl": "https://khoaphan.dev/services/",
-  "description": "Read-only MCP server for Trefle botanical API: species search, growing-condition filters & zones.",
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json"
+  ]
 }

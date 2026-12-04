@@ -73,7 +73,7 @@ def clean_env_placeholder(raw: str | None) -> str:
     val = raw.strip()
     if len(val) >= 2 and val[0] == val[-1] and val[0] in {'"', "'"}:
         val = val[1:-1].strip()
-    if val.startswith("${") and val.endswith("}"):
+    if not val or val.startswith("${user_config.") or (val.startswith("${") and val.endswith("}")):
         return ""
     return val
 
@@ -202,11 +202,14 @@ class TrefleClient:
         resolved_token = (
             clean_env_placeholder(token)
             if token is not None
-            else clean_env_placeholder(os.environ.get("TREFLE_TOKEN"))
+            else (
+                clean_env_placeholder(os.environ.get("TREFLE_API_TOKEN"))
+                or clean_env_placeholder(os.environ.get("TREFLE_TOKEN"))
+            )
         )
         if not resolved_token:
             raise TrefleError(
-                "TREFLE_TOKEN is not set. Create a token at https://trefle.io and export it.",
+                "TREFLE_API_TOKEN (or TREFLE_TOKEN) is not set. Create a token at https://trefle.io and export it.",
                 code="missing_token",
             )
         env_base = clean_env_placeholder(os.environ.get("TREFLE_BASE_URL"))
@@ -214,7 +217,7 @@ class TrefleClient:
         headers = {
             "Authorization": f"Bearer {resolved_token}",
             "Accept": "application/json",
-            "User-Agent": "trefle-mcp/0.1.1",
+            "User-Agent": "trefle-mcp/0.1.2",
         }
         if httpx is not None and not force_stdlib:
             self._http: Any = httpx.Client(

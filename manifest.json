@@ -1,9 +1,9 @@
 {
-  "manifest_version": "0.2",
+  "manifest_version": "0.3",
   "name": "trefle-mcp",
   "display_name": "Trefle Botanical API MCP Server",
-  "version": "0.1.1",
-  "description": "Read-only MCP server for Trefle botanical API: species search, growing-condition filters & zones.",
+  "version": "0.1.2",
+  "description": "Read-only MCP server for Trefle botanical API: species search, growing-condition filters, distributions & botanical prompts.",
   "author": {
     "name": "Khoa Phan",
     "email": "khoa@khoaphan.dev",
@@ -13,12 +13,24 @@
     "type": "git",
     "url": "https://github.com/khoap1220-hue/trefle-mcp.git"
   },
+  "homepage": "https://khoaphan.dev/services/",
+  "support": "https://github.com/khoap1220-hue/trefle-mcp/issues",
+  "icon": "icon.png",
   "license": "MIT",
+  "keywords": [
+    "botany",
+    "plants",
+    "taxonomy",
+    "trefle",
+    "ecology",
+    "mcp",
+    "mcpb"
+  ],
   "user_config": {
-    "trefle_token": {
+    "trefle_api_token": {
       "type": "string",
       "title": "Trefle API Token",
-      "description": "Personal API token from https://trefle.io (sent via Authorization: Bearer header)",
+      "description": "Personal API token from https://trefle.io (sent via Authorization: Bearer header; optional at boot).",
       "sensitive": true,
       "required": false
     }
@@ -29,11 +41,61 @@
     "mcp_config": {
       "command": "python",
       "args": [
+        "-B",
         "${__dirname}/trefle_mcp_launcher.py"
       ],
       "env": {
-        "TREFLE_TOKEN": "${user_config.trefle_token}"
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "TREFLE_API_TOKEN": "${user_config.trefle_api_token}"
       }
+    }
+  },
+  "tools": [
+    {
+      "name": "search_species",
+      "description": "Full-text search of plant species by common or scientific name with exact-match filters and range bounds."
+    },
+    {
+      "name": "get_species",
+      "description": "Retrieve full species card (growth conditions, images, distributions, synonyms) by numeric ID or slug."
+    },
+    {
+      "name": "list_plants",
+      "description": "List plants filtered by growing conditions such as minimum temperature, soil pH, light, and edibility."
+    },
+    {
+      "name": "species_in_distribution",
+      "description": "List native or introduced plant species recorded in a geographic zone or TDWG distribution code."
+    }
+  ],
+  "prompts": [
+    {
+      "name": "find-climate-adapted-species",
+      "description": "Discover native climate-adapted plant species for a geographic distribution zone and minimum temperature threshold.",
+      "arguments": [
+        "zone",
+        "min_temp_c"
+      ],
+      "text": "Find climate-adapted plant species recorded in distribution zone `${arguments.zone}` tolerating minimum temperatures down to `${arguments.min_temp_c}` deg C using `species_in_distribution`, `list_plants`, and `get_species`."
+    },
+    {
+      "name": "compare-botanical-traits",
+      "description": "Fetch full species cards for two plants and compare taxonomy, soil pH, light, frost hardiness, and geographic distributions side by side.",
+      "arguments": [
+        "species_a",
+        "species_b"
+      ],
+      "text": "Compare botanical traits, growing conditions, and native distributions of `${arguments.species_a}` vs `${arguments.species_b}` using `get_species` and `search_species`."
+    }
+  ],
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "python": ">=3.10"
     }
   }
 }
