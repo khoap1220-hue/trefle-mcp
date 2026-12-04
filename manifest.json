@@ -1,0 +1,39 @@
+{
+  "manifest_version": "0.2",
+  "name": "trefle-mcp",
+  "display_name": "Trefle Botanical API MCP Server",
+  "version": "0.1.1",
+  "description": "Read-only MCP server for Trefle botanical API: species search, growing-condition filters & zones.",
+  "author": {
+    "name": "Khoa Phan",
+    "email": "khoa@khoaphan.dev",
+    "url": "https://khoaphan.dev/services/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/khoap1220-hue/trefle-mcp.git"
+  },
+  "license": "MIT",
+  "user_config": {
+    "trefle_token": {
+      "type": "string",
+      "title": "Trefle API Token",
+      "description": "Personal API token from https://trefle.io (sent via Authorization: Bearer header)",
+      "sensitive": true,
+      "required": false
+    }
+  },
+  "server": {
+    "type": "python",
+    "entry_point": "trefle_mcp_launcher.py",
+    "mcp_config": {
+      "command": "python",
+      "args": [
+        "${__dirname}/trefle_mcp_launcher.py"
+      ],
+      "env": {
+        "TREFLE_TOKEN": "${user_config.trefle_token}"
+      }
+    }
+  }
+}

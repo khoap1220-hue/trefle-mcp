@@ -1,3 +1,5 @@
-"""Clean-room MCP server PoC for the public Trefle botanical REST API (v1)."""
+"""Clean-room MCP server for the public Trefle botanical API."""
 
-__version__ = "0.1.0"
+from __future__ import annotations
+
+__version__ = "0.1.1"
