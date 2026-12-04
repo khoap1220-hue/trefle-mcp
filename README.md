@@ -1,6 +1,9 @@
-# trefle-mcp (proof of concept)
+# trefle-mcp
 
-[![khoap1220-hue/trefle-mcp MCP server](https://glama.ai/mcp/servers/khoap1220-hue/trefle-mcp/badges/score.svg)](https://glama.ai/mcp/servers/khoap1220-hue/trefle-mcp)
+[![Official MCP Registry](https://img.shields.io/badge/MCP_Registry-io.github.khoap1220--hue%2Ftrefle--mcp-0f766e?logo=anthropic&logoColor=white)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.khoap1220-hue%2Ftrefle-mcp/versions/latest)
+[![khoap1220-hue/trefle-mcp MCP server](https://glama.ai/mcp/servers/khoap1220-hue/trefle-mcp/badges/score.svg)](https://glama.ai/mcp/servers/@khoap1220-hue/trefle-mcp)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Secured with mcp-tool-guard](https://img.shields.io/badge/Secured_with-mcp--tool--guard-16a34a?logo=shield&logoColor=white)](https://github.com/khoap1220-hue/mcp-tool-guard)
 [![MCPRush Grade-A](https://img.shields.io/badge/MCPRush-Grade--A%20Profile-2563eb)](https://mcprush.com/khoap1220-hue)
 
 A small, read-only [Model Context Protocol](https://modelcontextprotocol.io) server for the public
@@ -37,19 +40,35 @@ distributions).
   instead of a stack trace.
 - **Repo placement:** works as a standalone package (`treflehq/trefle-mcp`) or as a folder in the main repo.
 
-## Run
+## 1-Click Client Configuration & Quickstart
+
+- **1-Click Claude Desktop Bundle (`.mcpb`):** Download [`trefle-mcp.mcpb`](https://github.com/khoap1220-hue/trefle-mcp/releases/download/v0.1.0/trefle-mcp.mcpb) and open it in Claude Desktop.
+- **Zero-Clone `uvx` Config (Claude Desktop / Cursor / VS Code):**
+
+```json
+{
+  "mcpServers": {
+    "trefle": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/khoap1220-hue/trefle-mcp.git",
+        "trefle-mcp"
+      ],
+      "env": {
+        "TREFLE_TOKEN": "your-trefle-token"
+      }
+    }
+  }
+}
+```
+
+### Local Source Install
 
 ```bash
 pip install -e ".[test]"
 export TREFLE_TOKEN=...            # from your trefle.io account
 python -m trefle_mcp.server        # stdio
-```
-
-Claude Desktop / Cursor config:
-
-```json
-{ "mcpServers": { "trefle": { "command": "python", "args": ["-m", "trefle_mcp.server"],
-  "env": { "TREFLE_TOKEN": "<your token>" } } } }
 ```
 
 ## Tests
@@ -61,10 +80,9 @@ handshake + `tools/list` against it. No token or network needed.
 PYTHONDONTWRITEBYTECODE=1 python -B -m pytest -q
 ```
 
-## Not done yet (production scope)
+## Roadmap (Planned Next Phases)
 
-Retry with `Retry-After` on 429/5xx, `lang` parameter for localized common names, `species/{id}/facts`
-provenance tool, Streamable HTTP transport, packaging + CI publish, MCP Registry `server.json`.
+Retry with `Retry-After` on 429/5xx, `lang` parameter for localized common names, `species/{id}/facts` provenance tool, and remote Streamable HTTP transport.
 
 ## License
 
@@ -76,3 +94,15 @@ MIT
 Need a production-hardened MCP server (OAuth 2.1, tenant scoping, annotation mutation guards, Official Registry `server.json` + Glama Grade-A) or replay-safe Stripe/HubSpot/n8n webhook integration?
 - **48h Fixed Starter Slice:** $145 via 0%-fee [Contra Escrow](https://contra.com/khoa_phan_abmwtndn) (100% async — written spec, tested GitHub PR & 2-min walkthrough)
 - **Portfolio & Services:** [khoaphan.dev/services](https://khoaphan.dev/services/?ref=mcp-readme)
+
+---
+
+## Related Open-Source MCP & A2A Security Suite
+
+| Project | Focus & Verification |
+| :--- | :--- |
+| [**`mcp-tool-guard` & `a2a-card-guard`**](https://github.com/khoap1220-hue/mcp-tool-guard) | Zero-dep MCP & A2A v1.0 security guard, 11-CVE multi-lang SCA, RFC 8785 JCS/JWKS verifier & GitHub Action (*Featured in `awesome-a2a`*) |
+| [**`caido-mcp`**](https://github.com/khoap1220-hue/caido-mcp) · [**`anythingllm-mcp`**](https://github.com/khoap1220-hue/anythingllm-mcp) | Official Anthropic MCP Registry servers for Caido AppSec HTTPQL traffic/findings & AnythingLLM RAG workspaces with fail-closed ACLs |
+| [**`blender-mcp-suite`**](https://github.com/khoap1220-hue/blender-mcp-suite) · [**`shopnex-mcp`**](https://github.com/khoap1220-hue/shopnex-mcp) | Official Anthropic MCP Registry servers for 21-tool Blender 4.1+ 3D automation (zero-zombie Job Objects) & ShopNex e-commerce operations |
+| [**`wakatime-mcp`**](https://github.com/khoap1220-hue/wakatime-mcp) · [**`trefle-mcp`**](https://github.com/khoap1220-hue/trefle-mcp) | Read-only Official Anthropic MCP Registry servers for WakaTime developer productivity telemetry & Trefle botanical species data |
+| [**`khoaphan.dev`**](https://khoaphan.dev/?ref=gh-trefle-mcp) | Architecture notes, live Ed25519-signed A2A `v1.0.1` node & custom MCP engineering sprints (`100%` written async, zero live meetings) |
